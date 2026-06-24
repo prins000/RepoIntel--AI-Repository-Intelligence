@@ -7,9 +7,10 @@ const env = {
   databaseUrl: process.env.DATABASE_URL,
   githubToken: process.env.GITHUB_TOKEN,
   geminiApiKey: process.env.GEMINI_API_KEY,
+  groqApiKey: process.env.GROQ_API_KEY,
 
   validate() {
-    const required = ['databaseUrl', 'githubToken', 'geminiApiKey'];
+    const required = ['databaseUrl', 'githubToken', 'geminiApiKey', 'groqApiKey'];
     const missing = required.filter((key) => !this[key]);
     if (missing.length > 0) {
       console.error(`❌ Missing required environment variables: ${missing.join(', ')}`);

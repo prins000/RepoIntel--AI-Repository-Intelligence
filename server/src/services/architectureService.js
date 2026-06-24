@@ -2,11 +2,11 @@
  * Architecture Analysis Service
  * Detects architectural patterns and layers from repository structure.
  */
-import { GoogleGenAI } from '@google/genai';
+import Groq from 'groq-sdk';
 import env from '../config/env.js';
 import { query } from '../config/database.js';
 
-const ai = new GoogleGenAI({ apiKey: env.geminiApiKey });
+const groq = new Groq({ apiKey: env.groqApiKey });
 
 // Pattern matchers for architectural layers
 const LAYER_PATTERNS = {
@@ -199,12 +199,13 @@ Provide a concise (3-5 paragraph) architecture summary covering:
 4. Notable design decisions or patterns`;
 
   try {
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
-      contents: prompt,
-      config: { temperature: 0.3, maxOutputTokens: 2048 },
+    const response = await groq.chat.completions.create({
+      model: 'llama-3.3-70b-versatile',
+      messages: [{ role: 'user', content: prompt }],
+      temperature: 0.3,
+      max_tokens: 2048,
     });
-    return response.text || 'Architecture summary could not be generated.';
+    return response.choices[0]?.message?.content || 'Architecture summary could not be generated.';
   } catch (err) {
     console.warn('⚠️  AI summary generation failed:', err.message);
     return 'Architecture summary is not available. See detected layers and patterns above.';

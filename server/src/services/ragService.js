@@ -2,14 +2,13 @@
  * RAG (Retrieval-Augmented Generation) Service
  * Answers questions about repositories using context from vector search.
  */
-import { GoogleGenAI } from '@google/genai';
+import Groq from 'groq-sdk';
 import env from '../config/env.js';
 import { query } from '../config/database.js';
 import { hybridSearch } from './embeddingService.js';
-import { extractText } from './geminiUtils.js';
 
-const ai = new GoogleGenAI({ apiKey: env.geminiApiKey });
-const LLM_MODEL = 'gemini-2.5-flash';
+const groq = new Groq({ apiKey: env.groqApiKey });
+const LLM_MODEL = 'llama-3.3-70b-versatile';
 
 /**
  * Answer a question about a repository using RAG.
@@ -62,19 +61,19 @@ INSTRUCTIONS:
     ? `## Code Context\n\n${context}\n\n## Question\n\n${question}\n\nPlease provide a detailed answer based on the code context above.`
     : `## Question\n\n${question}\n\nNote: No code context was available for this query. Please provide a general answer about this repository based on what you can infer.`;
 
-  // 5. Generate answer using Gemini
+  // 5. Generate answer using Groq
   try {
-    const response = await ai.models.generateContent({
+    const response = await groq.chat.completions.create({
       model: LLM_MODEL,
-      contents: userPrompt,
-      config: {
-        systemInstruction: systemPrompt,
-        temperature: 0.3,
-        maxOutputTokens: 4096,
-      },
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userPrompt }
+      ],
+      temperature: 0.3,
+      max_tokens: 4096,
     });
 
-    const answer = extractText(response) || 'Unable to generate a response.';
+    const answer = response.choices[0]?.message?.content || 'Unable to generate a response.';
 
     // 6. Store Q&A in database
     const contextRefs = relevantChunks.map((c) => ({

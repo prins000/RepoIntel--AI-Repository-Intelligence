@@ -2,14 +2,14 @@
  * AI Documentation Generator Service
  * Generates documentation artifacts using Gemini and repository context.
  */
-import { GoogleGenAI } from '@google/genai';
+import Groq from 'groq-sdk';
 import env from '../config/env.js';
 import { query } from '../config/database.js';
 import { analyzeArchitecture } from './architectureService.js';
 import { detectTechnologies } from './techDetectionService.js';
 
-const ai = new GoogleGenAI({ apiKey: env.geminiApiKey });
-const MODEL = 'gemini-2.5-flash';
+const groq = new Groq({ apiKey: env.groqApiKey });
+const MODEL = 'llama-3.3-70b-versatile';
 
 /**
  * Generate documentation for a repository.
@@ -78,12 +78,14 @@ Generate a complete README.md with:
 
 Use proper markdown formatting with emojis for section headers.`;
 
-  const response = await ai.models.generateContent({
-    model: MODEL, contents: prompt,
-    config: { temperature: 0.4, maxOutputTokens: 4096 },
+  const response = await groq.chat.completions.create({
+    model: MODEL,
+    messages: [{ role: 'user', content: prompt }],
+    temperature: 0.4,
+    max_tokens: 4096,
   });
 
-  return { type: 'readme', title: 'README', content: response.text };
+  return { type: 'readme', title: 'README', content: response.choices[0]?.message?.content };
 }
 
 async function generateArchitectureDoc(ctx) {
@@ -106,12 +108,14 @@ Generate architecture documentation covering:
 
 Format in markdown.`;
 
-  const response = await ai.models.generateContent({
-    model: MODEL, contents: prompt,
-    config: { temperature: 0.3, maxOutputTokens: 4096 },
+  const response = await groq.chat.completions.create({
+    model: MODEL,
+    messages: [{ role: 'user', content: prompt }],
+    temperature: 0.3,
+    max_tokens: 4096,
   });
 
-  return { type: 'architecture', title: 'Architecture Documentation', content: response.text };
+  return { type: 'architecture', title: 'Architecture Documentation', content: response.choices[0]?.message?.content };
 }
 
 async function generateOnboardingGuide(ctx) {
@@ -133,12 +137,14 @@ Generate a friendly, practical onboarding guide covering:
 
 Write for a developer who is new to this project. Be specific about file paths.`;
 
-  const response = await ai.models.generateContent({
-    model: MODEL, contents: prompt,
-    config: { temperature: 0.4, maxOutputTokens: 4096 },
+  const response = await groq.chat.completions.create({
+    model: MODEL,
+    messages: [{ role: 'user', content: prompt }],
+    temperature: 0.4,
+    max_tokens: 4096,
   });
 
-  return { type: 'onboarding', title: 'Onboarding Guide', content: response.text };
+  return { type: 'onboarding', title: 'Onboarding Guide', content: response.choices[0]?.message?.content };
 }
 
 async function generateApiOverview(ctx) {
@@ -166,10 +172,12 @@ Generate an API overview covering:
 
 Format in markdown with tables for endpoints where possible.`;
 
-  const response = await ai.models.generateContent({
-    model: MODEL, contents: prompt,
-    config: { temperature: 0.3, maxOutputTokens: 4096 },
+  const response = await groq.chat.completions.create({
+    model: MODEL,
+    messages: [{ role: 'user', content: prompt }],
+    temperature: 0.3,
+    max_tokens: 4096,
   });
 
-  return { type: 'api', title: 'API Overview', content: response.text };
+  return { type: 'api', title: 'API Overview', content: response.choices[0]?.message?.content };
 }
